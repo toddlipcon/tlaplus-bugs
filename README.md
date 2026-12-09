@@ -2,6 +2,8 @@
 
 Self-contained minimal reproductions for **30 confirmed bugs** (correctness, soundness, liveness, SANY level checking, PlusCal compilation, and standard-module overrides) in the TLA+ tools (`tlatools/org.lamport.tlatools/src/...`).
 
+See also [`tla-rs-bugs/`](tla-rs-bugs/) for **38 bug directories covering 39 confirmed bug reports** in `tla-rs` (`v0.24.11`).
+
 ## Quick Start
 
 Requires `tlc` on `$PATH` (or set `TLC=/path/to/tlc`). Optional: `tla2sany` and `pcal` on `$PATH` enable additional standalone checks, though every bug below is reproducible using `tlc` alone.
