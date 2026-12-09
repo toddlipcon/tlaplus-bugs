@@ -10,10 +10,10 @@
 
 ```bash
 # Default run (prints non-violating trace 0 -> 1 -> Back to state 1 and omits property name):
-tlc -workers 1 -cleanup -noGenerateSpecTE LiveBfsTidx.tla
+tlc -fp 0 -workers 1 -cleanup -noGenerateSpecTE LiveBfsTidx.tla
 
 # With Java assertions enabled (crashes with AssertionError: Failed to determine property):
-JAVA_TOOL_OPTIONS="-ea" tlc -workers 1 -cleanup -noGenerateSpecTE LiveBfsTidx.tla
+JAVA_TOOL_OPTIONS="-ea" tlc -fp 0 -workers 1 -cleanup -noGenerateSpecTE LiveBfsTidx.tla
 ```
 
 ## Expected vs Actual

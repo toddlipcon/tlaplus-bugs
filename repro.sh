@@ -338,8 +338,8 @@ run_bug_13() {
 run_bug_14() {
   local d="14-liveness-bfspostfix-ignores-tidx"
   echo "=== 14: LiveWorker.bfsPostFix ignores tableau index (tidx) ==="
-  run_tlc_case "LiveBfsTidx (bogus trace & missing prop)" "$d" 13 "Temporal properties were violated" "" -workers 1 LiveBfsTidx.tla
-  run_tlc_case "LiveBfsTidx w/ -ea (AssertionError)" "$d" 1 "Failed to determine property" "-ea" -workers 1 LiveBfsTidx.tla
+  run_tlc_case "LiveBfsTidx (bogus trace & missing prop)" "$d" 13 "Temporal properties were violated" "" -fp 0 -workers 1 LiveBfsTidx.tla
+  run_tlc_case "LiveBfsTidx w/ -ea (AssertionError)" "$d" 1 "Failed to determine property" "-ea" -fp 0 -workers 1 LiveBfsTidx.tla
 }
 
 run_bug_15() {
