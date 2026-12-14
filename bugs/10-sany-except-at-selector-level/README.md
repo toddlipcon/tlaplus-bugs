@@ -23,3 +23,7 @@ tla2sany -error-codes SanyAt.tla
 ## Root Cause
 
 In `tlatools/org.lamport.tlatools/src/tla2sany/semantic/AtNode.java`:84-122, `AtNode.levelCheck` iterates over `args = this.exceptRef.getArgs()` and breaks at `if (args[i] == this.exceptComponentRef) break;` (lines 89, 97, 105, 112, 119) *before* merging the selector `this.exceptComponentRef.getArgs()[0]` (`C` / `x'`) into `this.level`, `levelParams`, `allParams`, `levelConstraints`, `argLevelConstraints`, and `argLevelParams`. (Additionally, `nonLeibnizParams` is never populated.)
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Tracked by open issue `#1521` (2026-11-27) + unmerged PR `#1546` (opened 2026-12-12, adds TLC startup `PrimedAtCheck`, though it does not fix standalone SANY `AtNode.levelCheck`).

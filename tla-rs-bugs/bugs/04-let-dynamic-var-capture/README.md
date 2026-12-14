@@ -22,3 +22,8 @@ tla LexCaptureMin.tla --config LexCaptureMin.cfg
 In `src/eval/core.rs`:
 - `Expr::Let` (lines 1638-1657) inserts `F` into `local_defs` (line 1640) as `(params, Arc<Expr>)` without capturing the enclosing lexical bindings (`x = 10`).
 - `Expr::FnCall` (lines 859-891) binds `Op1`'s `x = 10` dynamically in `env` (lines 877-880); when `Op2(F, 99)` evaluates `G(1)` via `eval_substituted` (lines 859-865, 106-115), `Op2`'s substitution `x <- 99` overwrites `x` during `F(1)`.
+
+## Upstream Fix & Rollout Status
+
+- **Upstream `fabracht/tla-rs` (`v0.24.12` released & `main @ c58cb4fb`):** **Unfixed** (still reproduces 100%).
+- **Local fuzzing fork:** Fixed in commit `f5c66f0`.

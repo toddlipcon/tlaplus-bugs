@@ -20,3 +20,8 @@ tla QualHOMin.tla --config QualHOMin.cfg
 ## Root Cause
 
 `src/eval/core.rs`:1789-1806 (static `QualifiedCall`) and lines 1861-1870 (parameterized `QualifiedCall`) only check `operator_primes_parameter` before eagerly evaluating all `args`, omitting the `is_operator_reference` + `eval_substituted` handling used by `Expr::FnCall` (`src/eval/core.rs`:859-865).
+
+## Upstream Fix & Rollout Status
+
+- **Upstream `fabracht/tla-rs` (`v0.24.12` released & `main @ c58cb4fb`):** **Unfixed** (still reproduces 100%).
+- **Local fuzzing fork:** Fixed in commit `f5c66f0`.

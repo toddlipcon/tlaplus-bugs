@@ -30,3 +30,7 @@ tlc -cleanup -noGenerateSpecTE -config TestFcnArityAll_InvShort.cfg TestFcnArity
 
 - `tlatools/org.lamport.tlatools/src/tlc2/tool/impl/Tool.java`:4022-4064 (`getFcnContext`, `plen > 1` branch) consumes `plen` elements from `argVal.toTuple()` without verifying `elems.length == plen`.
 - `tlatools/org.lamport.tlatools/src/tlc2/value/impl/FcnLambdaValue.java`:211-253 (`apply`) and lines 329-363 (`select`) share the same missing `elems.length == plen` check (and line 201 returns `null` when `plen == 1 && isTuples[0]` with `argVal.size() != ids.length`).
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13: 7/7 checks still reproduce), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Partial unmerged PR `#1543` (opened 2026-12-10) adds `argVal.size() != ids.length` in `FcnLambdaValue.apply`.

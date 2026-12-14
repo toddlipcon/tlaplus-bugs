@@ -20,3 +20,8 @@ tla EnabledInitMin.tla --config EnabledInitMin.cfg
 ## Root Cause
 
 `Expr::EnabledOp` (`src/eval/core.rs`:1738-1761, lines 1745-1752) eagerly iterates over every variable in `state_vars_in_scope()` and calls `env.get(var)` (`undefined_var_with_env`) to build a complete `State` before invoking `is_action_enabled`, failing whenever any `spec.vars` variable is not yet bound in `Init`.
+
+## Upstream Fix & Rollout Status
+
+- **Upstream `fabracht/tla-rs` (`v0.24.12` released & `main @ c58cb4fb`):** **Unfixed** (still reproduces 100%).
+- **Local fuzzing fork:** Fixed in commit `0ab8f42`.

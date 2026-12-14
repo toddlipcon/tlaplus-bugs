@@ -23,3 +23,10 @@ tla UnchParensMin.tla --config UnchParensMin.cfg
 ## Root Cause
 
 `parse_unchanged` (`src/parser/primary.rs`:702-763) expects flat `Token::Ident` tokens inside `<< ... >>` (lines 707-711) and right after `UNCHANGED` (line 716) rather than parsing general expressions.
+
+## Upstream Fix & Rollout Status
+
+- **Released `v0.24.12` (crates.io `tla-checker` / GitHub Releases, `4bc7c52f`, 2026-12-09) & `main @ c58cb4fb`:** **PARTIALLY FIXED (1/2 rolled out)**:
+  - `UNCHANGED (<<x, y>>)` (`UnchParensMin.tla`) **FIXED AND RELEASED in `v0.24.12`** by commit `2677793` (*"parse a parenthesised UNCHANGED operand and a parenthesised [A]_v under [] (#426)"*, merged 2026-12-09, fixes `#250`).
+  - Nested tuple `UNCHANGED << <<x>>, y >>` (`UnchExprMin.tla`) **STILL REPROS** on both `v0.24.12` and `main @ c58cb4fb` (related issue `#357`).
+- **Local fuzzing fork:** Both cases fixed in commit `0439c68`.

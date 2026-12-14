@@ -33,3 +33,7 @@ In `tlatools/org.lamport.tlatools/src/tlc2/tool/impl/Tool.java`:
 1. In `getNextStatesApplSwitch` (`OPCODE_fa`, lines 1263-1273) and `enabledApplImpl` (`OPCODE_fa`, lines 3230-3242), `args[0]` (`([i \in {1} |-> ...])'`) is evaluated with `EvalControl.KeepLazy` (lines 1265, 3232).
 2. `OPCODE_prime` (`Tool.java`:2736) evaluates `[i \in {1} |-> ...]` with `s0 := s1`, `s1 := TLCState.Null`, and `EvalControl.setPrimedIfEnabled(control)`, producing a `FcnLambdaValue` with `fcn.fcnRcd == null`, `fcn.state == s1` (the primed state), and `fcn.pstate == TLCState.Null`.
 3. When `fcn.fcnRcd == null`, `OPCODE_fa` calls `getFcnContext(fcn, args, c, s0, s1, ..., cm)` (lines 1269, 3238) and dispatches directly to `this.getNextStates(action, fcn.body, acts, c1, s0, s1, nss, fcn.cm)` (line 1270) or `this.enabled(fcn.body, acts, c1, s0, s1, cm)` (line 3239) — passing the caller's unprimed `(s0, s1)` instead of `(fcn.state, fcn.pstate)` and discarding `fcn.control`. (Distinct from bug `01`, which is the missing `fcn.excepts == null` check.)
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13: 5/5 checks still reproduce), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Tracked by open issue `#1532` (2026-12-03) + unmerged PR `#1545` (opened 2026-12-11, includes `PrimedFcnApplyTest`).

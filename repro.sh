@@ -479,6 +479,95 @@ run_bug_30() {
   run_tlc_case "ActConstr sim (FP Deadlock: 11)" "$d" 11 "Deadlock reached" "" -simulate num=5 -seed 1 -config ActConstrDeadlockMin.cfg ConstrNoExt.tla
 }
 
+run_bug_31() {
+  local d="31-fp64-string-utf16-high-byte-collision"
+  echo "=== 31: FP64.Extend(String) drops high UTF-16 byte (& 0xFF) ==="
+  run_tlc_case "FpAsciiUnicode (FN: \"A\" == \"Ł\" exits 0)" "$d" 0 "No error has been found" "" FpAsciiUnicode.tla
+}
+
+run_bug_32() {
+  local d="32-liveness-view-symm-drops-fair-edge"
+  echo "=== 32: TableauLiveChecker drops fair edge under VIEW / SYMMETRY ==="
+  run_tlc_case "BisimViewLiveness (VIEW V: FN exits 0)" "$d" 0 "No error has been found" "" BisimViewLiveness.tla
+  run_tlc_case "BisimViewLiveness_NoView (baseline: 13)" "$d" 13 "Temporal property Prop was violated" "" -config BisimViewLiveness_NoView.cfg BisimViewLiveness.tla
+  run_tlc_case "M (SYMMETRY Sym: FN exits 0)" "$d" 0 "No error has been found" "" M.tla
+}
+
+run_bug_33() {
+  local d="33-sany-thm-assump-level-weights-typo"
+  echo "=== 33: ThmOrAssumpDefNode.levelCheck typo drops INSTANCE param weights ==="
+  run_tlc_case "ThmWeightNext (NPE crash exit 75)" "$d" 75 "NullPointerException" "" ThmWeightNext.tla
+  run_tlc_case "ThmWeightLive (stuttering <> exit 13)" "$d" 13 "Temporal property PropLive was violated" "" ThmWeightLive.tla
+  run_tlc_case "ThmWeightSet ({I([](x=0))!T} exit 0)" "$d" 0 "No error has been found" "" ThmWeightSet.tla
+  run_sany_optional "ThmWeightNext (tla2sany)" "$d" ThmWeightNext.tla
+  run_sany_optional "ThmWeightLive (tla2sany)" "$d" ThmWeightLive.tla
+  run_sany_optional "ThmWeightSet (tla2sany)" "$d" ThmWeightSet.tla
+}
+
+run_bug_34() {
+  local d="34-liveness-printtrace-backwards-stuttering"
+  echo "=== 34: LiveWorker.printTrace prints duplicate State 4 & backwards State 3: Stuttering ==="
+  local work="$TMP_ROOT/work_live_stutter_34"
+  mkdir -p "$work/meta"
+  cp "$REPO_DIR/bugs/$d"/*.tla "$REPO_DIR/bugs/$d"/*.cfg "$work/"
+  local out rc=0
+  out="$(cd "$work" && "$TLC" -fp 0 -nowarning -noGenerateSpecTE -cleanup -metadir "$work/meta" LiveStutterTrace.tla 2>&1)" || rc=$?
+  if [ "$rc" -eq 13 ] && printf '%s\n' "$out" | grep -q "State 4:" && printf '%s\n' "$out" | grep -q "State 3: Stuttering"; then
+    printf '  [REPRODUCED] %-36s (exit=%d, expected=%d)\n' "LiveStutterTrace -fp 0 (backwards stutter)" "$rc" 13
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    printf '  [FAILED]     %-36s (exit=%d, expected=%d)\n' "LiveStutterTrace -fp 0 (backwards stutter)" "$rc" 13
+    printf '%s\n' "$out" | sed 's/^/      | /'
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+  if [ "$VERBOSE" -eq 1 ]; then
+    printf '%s\n' "$out" | tail -n 12 | sed 's/^/      | /'
+  fi
+}
+
+run_bug_35() {
+  local d="35-symmetry-getperms-classcast"
+  echo "=== 35: Tool.getSymmetryPerms ClassCastException on INSTANCE/LET/Label ==="
+  run_tlc_case "SymInst (SubstInNode ClassCastException)" "$d" 255 "SubstInNode cannot be cast to class tla2sany\.semantic\.OpApplNode" "" SymInst.tla
+  run_tlc_case "SymLet (LetInNode ClassCastException)" "$d" 255 "LetInNode cannot be cast to class tla2sany\.semantic\.OpApplNode" "" SymLet.tla
+  run_tlc_case "SymLabel (LabelNode ClassCastException)" "$d" 255 "LabelNode cannot be cast to class tla2sany\.semantic\.OpApplNode" "" SymLabel.tla
+}
+
+run_bug_36() {
+  local d="36-symmetry-empty-set-negative-cap"
+  echo "=== 36: MVPerms.permutationSubgroup negative Set cap on SYMMETRY {} ==="
+  run_tlc_case "SymEmpty (SYMMETRY {} IllegalArgument)" "$d" 255 "IllegalArgumentException" "" SymEmpty.tla
+}
+
+run_bug_37() {
+  local d="37-sequences-seq-member-non-tuple-fcn"
+  echo "=== 37: Sequences.member throws EvalException on non-1..n int functions ==="
+  run_tlc_case "SeqMemFcnMin (0..1 \\notin Seq({1}))" "$d" 75 "Attempted to check if the value:" "" SeqMemFcnMin.tla
+}
+
+run_bug_38() {
+  local d="38-symbol-lookup-arity-literal-op"
+  echo "=== 38: SymbolNodeValueLookupProvider ignores arity on literal-body ops ==="
+  run_tlc_case "BagOfAllLitOp (F(k)==1 crashes exit 75)" "$d" 75 "first argument of BagOfAll should be an operator" "" BagOfAllLitOp.tla
+  run_tlc_case "EmptyBagCrash (F(k)==\"a\" on EmptyBag)" "$d" 75 "first argument of BagOfAll should be an operator" "" -config BagOfAllLitOp.cfg EmptyBagCrash.tla
+  run_tlc_case "OuterM (INSTANCE WITH ConstOne crash)" "$d" 75 "first argument of BagOfAll should be an operator" "" -config BagOfAllLitOp.cfg OuterM.tla
+  run_tlc_case "BagOfAllLitOpOk (baseline F(k)==0+1: 0)" "$d" 0 "No error has been found" "" BagOfAllLitOpOk.tla
+}
+
+run_bug_39() {
+  local d="39-domain-eager-fcn-body-eval"
+  echo "=== 39: OPCODE_domain omits KeepLazy, eagerly evaluating finite function bodies ==="
+  run_tlc_case "TlcDomainLazy (finite DOMAIN crashes 75)" "$d" 75 "Attempted to evaluate a CASE with no conditions true" "" TlcDomainLazy.tla
+  run_tlc_case "DomainLazyNat (control Nat stays lazy)" "$d" 12 "Invariant Inv is violated" "" DomainLazyNat.tla
+}
+
+run_bug_40() {
+  local d="40-next-state-disj-no-short-circuit"
+  echo "=== 40: getNextStates OPCODE_lor does not short-circuit pure state predicates ==="
+  run_tlc_case "TlcRecDisjNoShortCircuit (Next crashes 75)" "$d" 75 "no element of S satisfied P" "" TlcRecDisjNoShortCircuit.tla
+  run_tlc_case "TlcRecDisjInInv (control Inv passes 0)" "$d" 0 "No error has been found" "" TlcRecDisjInInv.tla
+}
+
 BUGS=(
   "01-fcn-lambda-except-eval:run_bug_01"
   "02-lazy-value-enabled-instance:run_bug_02"
@@ -510,6 +599,16 @@ BUGS=(
   "28-flat-primed-fcn-apply-evaluates-unprimed:run_bug_28"
   "29-dfid-skips-postcondition-and-nonext:run_bug_29"
   "30-simulate-constraint-false-deadlock:run_bug_30"
+  "31-fp64-string-utf16-high-byte-collision:run_bug_31"
+  "32-liveness-view-symm-drops-fair-edge:run_bug_32"
+  "33-sany-thm-assump-level-weights-typo:run_bug_33"
+  "34-liveness-printtrace-backwards-stuttering:run_bug_34"
+  "35-symmetry-getperms-classcast:run_bug_35"
+  "36-symmetry-empty-set-negative-cap:run_bug_36"
+  "37-sequences-seq-member-non-tuple-fcn:run_bug_37"
+  "38-symbol-lookup-arity-literal-op:run_bug_38"
+  "39-domain-eager-fcn-body-eval:run_bug_39"
+  "40-next-state-disj-no-short-circuit:run_bug_40"
 )
 
 for entry in "${BUGS[@]}"; do

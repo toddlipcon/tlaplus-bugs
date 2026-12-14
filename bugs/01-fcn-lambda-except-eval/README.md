@@ -28,3 +28,12 @@ In `tlatools/org.lamport.tlatools/src/tlc2/tool/impl/Tool.java`:
 - `enabledApplImpl` (lines 3230-3242)
 
 All three `OPCODE_fa` handlers check `if (fval instanceof FcnLambdaValue)` and `if (fcn.fcnRcd == null)` without checking `fcn.excepts == null` (`tlatools/org.lamport.tlatools/src/tlc2/value/impl/FcnLambdaValue.java`:36, 400-416). In `Next` and `ENABLED` (lines 1265 and 3232), `EvalControl.KeepLazy` is passed, keeping finite functions as `FcnLambdaValue` with `fcnRcd == null`, so TLC dispatches straight to `fcn.body` and drops `fcn.excepts`.
+
+## Upstream Fix & Rollout Status
+
+- **Status:** **FIXED on upstream `master`** (verified empirically on `5b5eae3b`, 2026-12-13: all 3 cases fixed — `Bug1Next` exits `12`, `Bug1Init` exits `0`, `Bug1Enabled` exits `0`).
+- **Commit / PR / Issue:** `tlaplus/tlaplus` commit `5073dc59fc5b` (*"Honor lazy-function EXCEPT in TLC state generation and liveness (#1518)"*, merged 2026-12-03, fixes `#1515`).
+- **Rollout:**
+  - **GitHub `v1.8.0` prerelease / `rolling` / daily tags `>= 2026.12.03.193208`:** **Rolled out** (verified on `2026-12-13` `tla2tools.jar`, `X-Git-Revision: 5b5eae3bba8d`).
+  - **Latest non-prerelease GitHub release (`v1.7.4`, 2024-08-05):** **Not rolled out** (still reproduces).
+  - **Pinned baseline (`40a7882d`, 2026-12-01):** **Reproduces** (18 commits behind `master`; independently rediscovered 3× organically by FuzzTLA differential fuzzing in both over- and under-approximation directions).

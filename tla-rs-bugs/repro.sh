@@ -17,7 +17,7 @@ Runs tla-rs bug reproductions in isolated temporary working directories.
 Requires `tla` (tla-rs) on $PATH (override via TLA=/path/to/tla).
 
 Examples:
-  ./repro.sh              # Run all 38 bugs
+  ./repro.sh              # Run all 51 bugs
   ./repro.sh 01           # Run bug 01
   ./repro.sh 05 07 14     # Run bugs 05, 07, and 14
   ./repro.sh -v sweep     # Run matching bugs verbosely
@@ -359,6 +359,97 @@ run_bug_38() {
   run_tla_case "EnabledInitMin (undefined variable x)" "$d" 1 "undefined variable" "" EnabledInitMin.tla --config EnabledInitMin.cfg
 }
 
+run_bug_39() {
+  local d="39-parser-paren-disables-jlist-alignment"
+  echo "=== 39: paren_depth > 0 disables junction-list column alignment ==="
+  run_tla_case "ParenCaseFN (FN: exits 0 on violation)" "$d" 0 "Model checking complete\. No errors found" "" ParenCaseFN.tla --config ParenCaseFN.cfg --allow-deadlock
+  run_tla_case "ParenImpliesFN (FN: exits 0)" "$d" 0 "Model checking complete\. No errors found" "" ParenImpliesFN.tla --config ParenImpliesFN.cfg --allow-deadlock
+  run_tla_case "ParenIfFN (FN: exits 0)" "$d" 0 "Model checking complete\. No errors found" "" ParenIfFN.tla --config ParenIfFN.cfg --allow-deadlock
+  run_tla_case "ParenOrFN (FN: exits 0)" "$d" 0 "Model checking complete\. No errors found" "" ParenOrFN.tla --config ParenOrFN.cfg --allow-deadlock
+  run_tla_case "ParenCaseNextFP (bogus transition y=1)" "$d" 1 "Invariant 0 \(Inv\) violated" "" ParenCaseNextFP.tla --config ParenCaseNextFP.cfg --allow-deadlock
+  run_tla_case "ParenCaseAssignErr (unassigned z)" "$d" 1 "variable\(s\) not assigned in action Next: z" "" ParenCaseAssignErr.tla --config ParenCaseAssignErr.cfg --allow-deadlock
+}
+
+run_bug_40() {
+  local d="40-subst-param-let-var-capture"
+  echo "=== 40: substitute_expr captures & corrupts _params in LET G(a) ==="
+  run_tla_case "InstParamLetFN (FN: exits 0)" "$d" 0 "Model checking complete\. No errors found" "" InstParamLetFN.tla --config InstParamLetFN.cfg
+  run_tla_case "DirectHOParamLetFN (FN: exits 0)" "$d" 0 "Model checking complete\. No errors found" "" DirectHOParamLetFN.tla --config DirectHOParamLetFN.cfg
+}
+
+run_bug_41() {
+  local d="41-symmetry-greedy-canonicalize-blowup"
+  echo "=== 41: SymmetryConfig::canonicalize greedy traversal misses orbits ==="
+  run_tla_case "SymCanonicalMin (4 states vs TLC 3)" "$d" 0 "Reachable states: 4" "" SymCanonicalMin.tla --config SymCanonicalMin.cfg
+  run_tla_case "SymCanonical3Min (314 states vs 104)" "$d" 0 "Reachable states: 314" "" SymCanonical3Min.tla --config SymCanonical3Min.cfg
+}
+
+run_bug_42() {
+  local d="42-collect-temporal-drops-let-tuple-fairness"
+  echo "=== 42: collect_temporal drops LET-wrapped & tuple-quantified WF ==="
+  run_tla_case "SpecLetWF (drops LET WF, bogus exit 1)" "$d" 1 "Liveness property violated: Prop" "" SpecLetWF.tla --config SpecLetWF.cfg --check-liveness
+  run_tla_case "QuantTupleWF (drops tuple \\A WF)" "$d" 1 "Liveness property violated: Prop" "" QuantTupleWF.tla --config QuantTupleWF.cfg --check-liveness
+}
+
+run_bug_43() {
+  local d="43-eager-let-op-violates-call-by-name"
+  echo "=== 43: Eager LET and op args violate TLA+ call-by-name semantics ==="
+  run_tla_case "LazyLetOpMin (Head of empty sequence)" "$d" 1 "Head of empty sequence" "" LazyLetOpMin.tla --config LazyLetOpMin.cfg
+  run_tla_case "LazyLetOpMin_LetOnly (eager LET crash)" "$d" 1 "Head of empty sequence" "" LazyLetOpMin.tla --config LazyLetOpMin_LetOnly.cfg
+  run_tla_case "LazyLetOpMin_OpOnly (eager op arg)" "$d" 1 "Head of empty sequence" "" LazyLetOpMin.tla --config LazyLetOpMin_OpOnly.cfg
+}
+
+run_bug_44() {
+  local d="44-string-intersect-setminus-enumerates"
+  echo "=== 44: Finite \\cap and \\ with STRING enumerate STRING ==="
+  run_tla_case "StringSetOpsMin (enumerates STRING)" "$d" 1 "cannot enumerate the infinite set STRING" "" StringSetOpsMin.tla --config StringSetOpsMin.cfg
+}
+
+run_bug_45() {
+  local d="45-symbolic-seq-member-fncall-if"
+  echo "=== 45: Symbolic Seq(S) \\in fails when returned by FnCall or IF ==="
+  run_tla_case "SymSetFnCall (SeqOf(S) cannot enumerate)" "$d" 1 "Seq\(S\) cannot be enumerated" "" SymSetFnCall.tla --config SymSetMin.cfg
+  run_tla_case "SymSetIf (IF..Seq(S) cannot enumerate)" "$d" 1 "Seq\(S\) cannot be enumerated" "" SymSetIf.tla --config SymSetMin.cfg
+}
+
+run_bug_46() {
+  local d="46-mod-mul-precedence-soundness"
+  echo "=== 46: % parsed at same precedence as * (5 % 2 * 2 = 2 instead of 1) ==="
+  run_tla_case "ModMulPrec (FP: valid x=1 violates)" "$d" 1 "Invariant 0 \(Inv\) violated" "" ModMulPrec.tla --config ModMulPrec.cfg
+  run_tla_case "ModMulPrec FN (FN: violated x#1 exits 0)" "$d" 0 "Model checking complete\. No errors found" "" ModMulPrec.tla --config ModMulPrec_FN.cfg
+}
+
+run_bug_47() {
+  local d="47-lazy-fcn-literal-in-record-field"
+  echo "=== 47: Eager fn-literal eval in unused record field crashes ==="
+  run_tla_case "Bug1LazyFuncInRecord (key 2 not in dom)" "$d" 1 "key 2 not in function domain" "" Bug1LazyFuncInRecord.tla --config Bug1LazyFuncInRecord.cfg
+}
+
+run_bug_48() {
+  local d="48-mod-accepts-nonpositive-divisor"
+  echo "=== 48: % accepts non-positive divisors (x % -1 = 0) ==="
+  run_tla_case "Bug2Guard (silently accepts -1 % -1)" "$d" 0 "Model checking complete\. No errors found" "" Bug2Guard.tla --config Bug2Guard.cfg
+  run_tla_case "Bug2NegMod (spurious x=0 then div by 0)" "$d" 1 "division by zero" "" Bug2NegMod.tla --config Bug2NegMod.cfg
+}
+
+run_bug_49() {
+  local d="49-init-inv-checked-after-next-expansion"
+  echo "=== 49: Safety-only BFS expands Next before checking Inv on all Init states ==="
+  run_tla_case "Bug6InitInvBeforeNext (CASE crash masks Inv)" "$d" 1 "no case matched" "" Bug6InitInvBeforeNext.tla --config Bug6InitInvBeforeNext.cfg
+}
+
+run_bug_50() {
+  local d="50-ltl-tableau-nested-box-explosion"
+  echo "=== 50: LTL tableau explodes past 4096 nodes on nested [][] modalities ==="
+  run_tla_case "NestedBoxTableau (>4096 tableau nodes)" "$d" 1 "more than 4096 tableau nodes" "" NestedBoxTableau.tla --config NestedBoxTableau.cfg --check-liveness
+}
+
+run_bug_51() {
+  local d="51-init-disjunction-no-short-circuit"
+  echo "=== 51: Init fails to short-circuit TRUE \\/ <error> after vars bound ==="
+  run_tla_case "Bug9InitOrShortCircuit (key 2 not in dom)" "$d" 1 "key 2 not in function domain" "" Bug9InitOrShortCircuit.tla --config Bug9InitOrShortCircuit.cfg
+}
+
 BUGS=(
   "01-tuple-binder-arity-type:run_bug_01"
   "02-double-prime-accepted:run_bug_02"
@@ -398,6 +489,19 @@ BUGS=(
   "36-cfg-constant-higher-order-override:run_bug_36"
   "37-wf-sf-diamond-action-crash:run_bug_37"
   "38-enabled-in-init-undefined-var:run_bug_38"
+  "39-parser-paren-disables-jlist-alignment:run_bug_39"
+  "40-subst-param-let-var-capture:run_bug_40"
+  "41-symmetry-greedy-canonicalize-blowup:run_bug_41"
+  "42-collect-temporal-drops-let-tuple-fairness:run_bug_42"
+  "43-eager-let-op-violates-call-by-name:run_bug_43"
+  "44-string-intersect-setminus-enumerates:run_bug_44"
+  "45-symbolic-seq-member-fncall-if:run_bug_45"
+  "46-mod-mul-precedence-soundness:run_bug_46"
+  "47-lazy-fcn-literal-in-record-field:run_bug_47"
+  "48-mod-accepts-nonpositive-divisor:run_bug_48"
+  "49-init-inv-checked-after-next-expansion:run_bug_49"
+  "50-ltl-tableau-nested-box-explosion:run_bug_50"
+  "51-init-disjunction-no-short-circuit:run_bug_51"
 )
 
 for entry in "${BUGS[@]}"; do

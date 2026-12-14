@@ -31,3 +31,7 @@ tlc -workers 1 -fp 0 -seed 1 -recover "$CHKDIR" -cleanup -noGenerateSpecTE LiveR
 2. `AbstractDiskGraph.beginChkpt()` (`AbstractDiskGraph.java`:520-529, called from `LiveCheck.beginChkpt()` at `LiveCheck.java`:432-436) only flushes `nodeRAF`/`nodePtrRAF` and records file positions; it never checkpoints `nodePtrTbl`'s `UNDONE` entries.
 3. On recovery (`ModelChecker.java`:850-856 -> `AbstractDiskGraph.recover()` at lines 539-550 -> `TableauDiskGraph.makeNodePtrTbl()` at `TableauDiskGraph.java`:218-230), `nodePtrTbl` is reconstructed strictly from `nodePtrRAF`, wiping queued states' `<fp, tidx>` pairs.
 4. When a recovered worker dequeues `x = 2` and calls `TableauLiveChecker.addNextState` (`LiveCheck.java`:709-725), `dgraph.setDone(fp0)` (`TableauNodePtrTable.java`:312-323) creates a bare 2-int header (`nodes.length == 2`), so the `for (int nidx = 2; nidx < nodes.length; ...)` loop executes **0** times, silently dropping `x = 2`'s edges from the behavior graph.
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Tracked by open issue `#1527` (2026-11-29; no PR yet).

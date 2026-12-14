@@ -28,3 +28,7 @@ tlc -cleanup -noGenerateSpecTE -config TupleBug_InvForallFcn.cfg TupleBug.tla
 
 1. `tlatools/org.lamport.tlatools/src/tlc2/tool/impl/Tool.java`:2480-2496 (`OPCODE_sso`, `inVal instanceof Reducible` branch): blindly casts `((TupleValue)elem).elems` without calling `elem.toTuple()` and indexes `tuple[0..bvars.length-1]` without checking `tuple.length == bvars.length` (unlike `SetPredValue.java`:121-131, 388-399).
 2. `tlatools/org.lamport.tlatools/src/tlc2/tool/impl/ContextEnumerator.java`:50: checks `if (!(argVal instanceof TupleValue))` instead of `argVal.toTuple()` before rejecting with `EC.TLC_ARGUMENT_MISMATCH`.
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13: 5/5 checks still reproduce), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Partial unmerged PR `#1543` (opened 2026-12-10) fixes `{<<a, b>> \in S : P}` tuple filtering in `Tool.java:2486`.

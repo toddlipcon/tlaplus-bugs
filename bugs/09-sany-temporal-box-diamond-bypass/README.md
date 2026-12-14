@@ -24,3 +24,7 @@ tla2sany -error-codes SanyTemp.tla
 ## Root Cause
 
 In `tlatools/org.lamport.tlatools/src/tla2sany/semantic/OpApplNode.java`:1041-1072, the `[]` and `<>` level check requires `(arg.getLevel() == ActionLevel) && (arg.getKind() == OpApplKind)` before checking `"$SquareAct"` / `"$AngleAct"`. Wrapping an action in `LET ... IN` (`LetInKind`) or a label `L :: ...` (`LabelKind`) keeps `arg.getLevel() == ActionLevel` while making `arg.getKind() != OpApplKind`, skipping the check entirely. (`BuiltInOperators.java`:107-108 also sets `ArgMaxLevels` of `[]` and `<>` to `3`.)
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Related open issue `#1160` (2025-03-15; no PR yet).

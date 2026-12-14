@@ -20,3 +20,8 @@ tla ExceptOOD.tla --config ExceptOOD.cfg
 ## Root Cause
 
 In `src/eval/core.rs`:963-994 (`Expr::Except`), `get_nested` (line 973) and `update_nested_value` (`src/eval/helpers.rs`:513-576) return `Err(...)` when a function key (line 525), record field (line 546), or sequence index (`tuple_index`, line 561) is missing instead of returning the original value unchanged.
+
+## Upstream Fix & Rollout Status
+
+- **Upstream `fabracht/tla-rs` (`v0.24.12` released & `main @ c58cb4fb`):** **Unfixed** (still reproduces 100%).
+- **Local fuzzing fork:** Fixed in commit `c4736b0`.

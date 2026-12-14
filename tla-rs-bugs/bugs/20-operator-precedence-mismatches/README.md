@@ -26,3 +26,11 @@ In `src/parser/expr.rs`:445-625:
 1. `parse_exponential` (lines 583-592) calls `parse_unary()` (lines 594-625), giving unary `-` higher precedence than `^`.
 2. `parse_additive` (lines 456-537) includes `Token::Times` (`\X`) in the same loop as `Token::Union` / `Token::Intersect` / `Token::SetMinus` / `Token::Plus` / `Token::Minus`.
 3. `parse_range` (lines 445-454) calls `parse_additive()` inside `..`, giving `..` lower precedence than `\cup` and `\`.
+
+## Upstream Fix & Rollout Status
+
+- **Released `v0.24.12` (crates.io `tla-checker` / GitHub Releases, `4bc7c52f`, 2026-12-09):** **Not rolled out** (2/2 cases still reproduce).
+- **Upstream `main` (`c58cb4fb`, `0.24.13`, UNRELEASED):** **PARTIALLY FIXED**:
+  - `-2 ^ 2` (`InvNegPow`) **FIXED** by commit `84dd738` (*"parse user-defined infix operators named by symbols (#466)"*, merged 2026-12-12, **not yet released**).
+  - `\cup`/`\X` (`InvTimesCup`) and `1..2 \cup 3..4` (`PrecRangeCupMin`) **STILL REPRODUCE** on `main @ c58cb4fb` (independently hit by FuzzTLA as a soundness false negative via `\` vs `\X` in `Next`; related `%` vs `*` is Bug `46` / open issue `#465`).
+- **Local fuzzing fork:** `\X`/`..` vs `\cup`/`\cap`/`\` fixed in commit `dc39693`; `-2 ^ 2` still reproduces locally.

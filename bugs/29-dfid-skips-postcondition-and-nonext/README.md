@@ -29,3 +29,7 @@ tlc -deadlock -dfid 5 -cleanup -noGenerateSpecTE PostDFIDInitOnly.tla
 In `tlatools/org.lamport.tlatools/src/tlc2/tool/DFIDModelChecker.java`:
 - Lines 135-141 (`actions.length == 0`): calls `this.reportSuccess()` (line 137) without checking `EC.TLC_STATES_AND_NO_NEXT_ACTION` (compare `ModelChecker.java`:242-253) and without calling `tool.checkPostCondition()`.
 - Lines 170-185: sets `result = EC.NO_ERROR; this.reportSuccess();` (lines 171-172) without ever calling `tool.checkPostCondition()` or `tool.checkPostConditionWithCounterExample(...)` (contrast `ModelChecker.java`:163-167, 293 and `Simulator.java`:281, 342-354).
+
+## Upstream Fix & Rollout Status
+
+- **Status:** Unfixed on upstream `tlaplus/tlaplus` `master` (`5b5eae3b`, 2026-12-13), `v1.8.0` prerelease / `rolling`, `v1.7.4`, and baseline `40a7882d`. Tracked by open issue `#1522` (2026-11-27, DFID `POSTCONDITION`; no PR yet).

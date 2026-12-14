@@ -30,3 +30,9 @@ tlc -cleanup -noGenerateSpecTE -config Min16_PropCrash.cfg Min16.tla # Crash: ex
 In `tlatools/org.lamport.tlatools/src/tlc2/tool/liveness/Liveness.java` lines 396-420 (`case OPCODE_fa`):
 1. Lines 400-402 check `if (fval instanceof IFcnLambdaValue)` and `if (!fcn.hasRcd())` without checking `excepts == null`, silently dropping all `EXCEPT` updates when descending into `fcn.getBody()`.
 2. Line 408 calls `tool.getFcnContext(fcn, args, con, TLCState.Empty, TLCState.Empty, EvalControl.Clear);` and discards the returned `Context`, passing the outer `con` (lacking formal parameter `y`) to `astToLive(tool, (ExprNode) fcn.getBody(), con)` on line 409.
+
+## Upstream Fix & Rollout Status
+
+- **Status:** **PARTIALLY FIXED on upstream `master`** (verified empirically on `5b5eae3b`, 2026-12-13):
+  - **3/4 cases FIXED** (`Min16LeadsToFN` exits `13`, `Min16_PropFN` exits `13`, `Min16_PropFP` exits `0`) by `tlaplus/tlaplus` commit `5073dc59fc5b` (PR `#1518`, merged 2026-12-03, fixes `#1515`), rolled out in `v1.8.0` prerelease / `rolling` / daily tags `>= 2026.12.03.193208` (NOT in `v1.7.4` or pinned baseline `40a7882d`).
+  - **1/4 case STILL REPROS** (`Min16_PropCrash` exits `151`: `getFcnContext()` return value is still discarded at `Liveness.java:426`). Open unmerged PR `#1545` addresses the remaining `getFcnContext()` bug (related open issue `#1534`).

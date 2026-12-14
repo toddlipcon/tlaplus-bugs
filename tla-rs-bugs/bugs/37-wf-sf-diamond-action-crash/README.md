@@ -21,3 +21,9 @@ tla SFAngleMin.tla --config SFAngleMin.cfg --check-liveness
 ## Root Cause
 
 `FairnessTable::build` (`src/liveness.rs`:164-242, lines 202, 231) passes the fairness `action` AST directly to `bindings.holds(action, "fairness action")` -> `eval` without unwrapping `Expr::DiamondAction(a, sub)`, hitting the `Expr::DiamondAction` error arm at `src/eval/core.rs`:1734-1736.
+
+## Upstream Fix & Rollout Status
+
+- **Released `v0.24.12` (crates.io `tla-checker` / GitHub Releases, `4bc7c52f`, 2026-12-09):** **Not rolled out** (2/2 cases still reproduce).
+- **Upstream `main` (`c58cb4fb`, `0.24.13`, UNRELEASED):** **FIXED** by commit `74717cf` (*"accept angle actions as actions (#452)"*, merged 2026-12-11, fixes `#188`). Verified empirically: both `WFAngleMin` and `SFAngleMin` pass. **Not yet published in any release.**
+- **Local fuzzing fork (`b070151`):** Still reproduces (2/2).
